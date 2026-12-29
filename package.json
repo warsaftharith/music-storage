@@ -1,0 +1,25 @@
+
+{
+  "name": "music-storage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Media storage and developer manager for Warsa Music",
+  "type": "module",
+  "scripts": {
+    "dev": "node developer/upload-server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/warsaftharith/music-storage.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/warsaftharith/music-storage/issues"
+  },
+  "homepage": "https://github.com/warsaftharith/music-storage#readme",
+  "dependencies": {
+    "busboy": "^1.6.0"
+  }
+}

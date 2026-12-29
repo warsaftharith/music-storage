@@ -3,9 +3,22 @@
     "id": "storage-sombr-back-to-friends",
     "title": "Back to Friends",
     "artist": "sombr",
-    "artistIds": ["sombr"],
+    "artistIds": [
+      "sombr"
+    ],
     "album": "Back to Friends",
     "cover": "",
     "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/sombr%20-%20back%20to%20friends%20(official%20video).mp3"
+  },
+  {
+    "id": "storage-virgoun-surat-cinta-untuk-starla",
+    "title": "Surat Cinta Untuk Starla",
+    "artist": "Virgoun",
+    "artistIds": [
+      "virgoun"
+    ],
+    "album": "Virgoun",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/virgourn-album.jpeg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/virgoun-surat-cinta-untuk-starla-a-love-letter-to-starla-official-lyric-video-focfked1tbq.mp3"
   }
 ]

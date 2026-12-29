@@ -4,5 +4,11 @@
     "name": "sombr",
     "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/image.png",
     "bio": "Singer and songwriter."
+  },
+  {
+    "id": "virgoun",
+    "name": "Virgoun",
+    "bio": "Virgoun - Surat Cinta Untuk Starla",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/profil-dan-album-virgoun.jpg"
   }
 ]

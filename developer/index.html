@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101010" />
+  <title>Music Storage — Developer Mode</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">W</div>
+        <div>
+          <strong>Music Storage</strong>
+          <span>Developer Mode</span>
+        </div>
+      </div>
+
+      <div class="sidebar-label">LIBRARY</div>
+      <nav class="navigation">
+        <button class="nav-item active" data-view="overview">
+          <span>◫</span> Overview
+        </button>
+        <button class="nav-item" data-view="tracks">
+          <span>♫</span> Tracks
+        </button>
+        <button class="nav-item" data-view="artists">
+          <span>♙</span> Artists
+        </button>
+        <button class="nav-item" data-view="albums">
+          <span>▣</span> Albums
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection-indicator">
+          <span class="status-dot"></span>
+          <div>
+            <strong>Local server</strong>
+            <small id="server-status">Checking connection...</small>
+          </div>
+        </div>
+        <div class="sidebar-footer">Warsa Music Storage</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb">Developer / <span id="breadcrumb-current">Overview</span></div>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <button class="refresh-button" id="refresh-button">↻ <span>Refresh</span></button>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="welcome-panel">
+          <div>
+            <span class="eyebrow">MUSIC STORAGE MANAGER</span>
+            <h2>Your music library,<br />in one place.</h2>
+            <p>Kelola file musik, artis, dan album untuk Warsa Music.</p>
+          </div>
+          <div class="welcome-symbol">♫</div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>Total Tracks</span>
+            <strong id="total-tracks">0</strong>
+            <small>Lagu tersimpan</small>
+          </article>
+          <article class="stat-card">
+            <span>Total Artists</span>
+            <strong id="total-artists">0</strong>
+            <small>Artis terdaftar</small>
+          </article>
+          <article class="stat-card">
+            <span>Total Albums</span>
+            <strong id="total-albums">0</strong>
+            <small>Album tersimpan</small>
+          </article>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <h2>Recently added</h2>
+            <p>Lagu yang tersimpan di music storage.</p>
+          </div>
+          <button class="text-button" data-go="tracks">View all →</button>
+        </div>
+        <div class="track-list" id="recent-tracks"></div>
+
+        <div class="info-panel">
+          <div class="info-icon">ⓘ</div>
+          <div>
+            <strong>Publishing changes</strong>
+            <p>Perubahan upload tersimpan secara lokal di repository ini. Jalankan git commit dan git push untuk mempublikasikannya ke GitHub.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-tracks">
+        <div class="section-heading page-section-heading">
+          <div>
+            <h2>All tracks</h2>
+            <p>Daftar seluruh lagu di music storage.</p>
+          </div>
+          <button class="primary-button" id="open-upload">＋ Upload track</button>
+        </div>
+        <div class="search-box">
+          <span>⌕</span>
+          <input id="track-search" type="search" placeholder="Cari judul lagu atau artis..." />
+        </div>
+        <div class="track-list" id="all-tracks"></div>
+      </section>
+
+      <section class="view" id="view-artists">
+        <div class="section-heading page-section-heading">
+          <div>
+            <h2>Artists</h2>
+            <p>Semua artis yang terdaftar.</p>
+          </div>
+        </div>
+        <div class="artist-grid" id="artist-grid"></div>
+      </section>
+
+      <section class="view" id="view-albums">
+        <div class="section-heading page-section-heading">
+          <div>
+            <h2>Albums</h2>
+            <p>Semua album yang tersedia.</p>
+          </div>
+        </div>
+        <div class="album-grid" id="album-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="upload-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">ADD TO LIBRARY</span>
+          <h2>Upload new track</h2>
+          <p>Tambahkan lagu baru ke music storage.</p>
+        </div>
+        <button class="close-button" id="close-upload" aria-label="Close">×</button>
+      </div>
+
+      <form id="upload-form">
+        <div class="form-group">
+          <label for="track-title">Judul lagu</label>
+          <input id="track-title" name="title" type="text" placeholder="Contoh: Back to Friends" required />
+        </div>
+
+        <div class="form-group">
+          <label>Artis</label>
+          <select id="artist-select">
+            <option value="">Pilih artis</option>
+          </select>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="new-artist" />
+          <span>Tambahkan artis baru</span>
+        </label>
+
+        <div id="new-artist-fields" class="conditional-fields hidden">
+          <div class="form-group">
+            <label for="artist-name">Nama artis baru</label>
+            <input id="artist-name" type="text" placeholder="Nama artis" />
+          </div>
+          <div class="form-group">
+            <label for="artist-bio">Bio artis</label>
+            <textarea id="artist-bio" rows="2" placeholder="Deskripsi singkat artis"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="artist-image">Foto artis</label>
+            <input id="artist-image" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Album</label>
+          <select id="album-select">
+            <option value="">Pilih album</option>
+          </select>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="new-album" />
+          <span>Buat album baru</span>
+        </label>
+
+        <div id="new-album-fields" class="conditional-fields hidden">
+          <div class="form-group">
+            <label for="album-title">Nama album baru</label>
+            <input id="album-title" type="text" placeholder="Nama album" />
+          </div>
+          <div class="form-group">
+            <label for="album-cover">Cover album</label>
+            <input id="album-cover" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="music-file">File musik (MP3)</label>
+          <input id="music-file" type="file" accept=".mp3,audio/mpeg,audio/*" required />
+          <small class="field-hint">Ukuran maksimal 100 MB.</small>
+        </div>
+
+        <div class="form-error hidden" id="form-error"></div>
+
+        <button class="primary-button submit-button" id="submit-upload" type="submit">
+          Upload track
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</body>
+</html>
