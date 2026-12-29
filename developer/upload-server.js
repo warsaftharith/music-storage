@@ -1,13 +1,8 @@
-
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Busboy from "busboy";
-
-// ============================================
-// CONFIGURATION
-// ============================================
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -16,22 +11,19 @@ const ROOT = path.resolve(
 
 const HOST = "127.0.0.1";
 const PORT = 3030;
-
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
 const STORAGE_BASE_URL =
   "https://raw.githubusercontent.com/warsaftharith/music-storage/main";
 
 const PATHS = {
-  tracks: path.join(ROOT, "data/tracks.json"),
-  artists: path.join(ROOT, "data/artists.json"),
-  albums: path.join(ROOT, "data/albums.json"),
-
+  tracks: path.join(ROOT, "data", "tracks.json"),
+  artists: path.join(ROOT, "data", "artists.json"),
+  albums: path.join(ROOT, "data", "albums.json"),
   music: path.join(ROOT, "music"),
-  artistsFolder: path.join(ROOT, "artists"),
-  albumsFolder: path.join(ROOT, "albums"),
-
-  backups: path.join(ROOT, "developer/backups"),
+  artistImages: path.join(ROOT, "artists"),
+  albumImages: path.join(ROOT, "albums"),
+  backups: path.join(ROOT, "developer", "backups"),
 };
 
 const ALLOWED_ORIGINS = new Set([
@@ -39,59 +31,86 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:5173",
 ]);
 
-// ============================================
-// RESPONSE
-// ============================================
+const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
-function sendJSON(req, res, status, data) {
-  if (res.writableEnded) return;
-
-  const origin = req.headers.origin;
-
-  const headers = {
+function sendJSON(response, status, data, origin = "") {
+  response.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
-    "Vary": "Origin",
-  };
+    "Access-Control-Allow-Origin": origin || "http://127.0.0.1:5173",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+  });
 
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] =
-      "GET, POST, PUT, DELETE, OPTIONS";
-    headers["Access-Control-Allow-Headers"] = "Content-Type";
-  }
-
-  res.writeHead(status, headers);
-  res.end(JSON.stringify(data));
+  response.end(JSON.stringify(data));
 }
 
-// ============================================
-// JSON MANAGEMENT
-// ============================================
-
-async function readJSON(filePath) {
-  const content = await fs.readFile(filePath, "utf8");
-  const data = JSON.parse(content);
-
-  if (!Array.isArray(data)) {
-    throw new Error(
-      `Format data tidak valid: ${path.basename(filePath)}`
-    );
-  }
-
-  return data;
+function safeName(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[^\w\s.-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .toLowerCase()
+    .slice(0, 100);
 }
 
-async function writeJSON(filePath, data) {
-  const temporaryPath = `${filePath}.tmp`;
+function createId(value) {
+  return safeName(value) || `item-${Date.now()}`;
+}
+
+function encodeStoragePath(filename) {
+  return filename
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+}
+
+function storageURL(folder, filename) {
+  return `${STORAGE_BASE_URL}/${folder}/${encodeStoragePath(filename)}`;
+}
+
+async function ensureDirectories() {
+  await Promise.all([
+    fs.mkdir(PATHS.music, { recursive: true }),
+    fs.mkdir(PATHS.artistImages, { recursive: true }),
+    fs.mkdir(PATHS.albumImages, { recursive: true }),
+    fs.mkdir(PATHS.backups, { recursive: true }),
+    fs.mkdir(path.dirname(PATHS.tracks), { recursive: true }),
+  ]);
+}
+
+async function readJSON(file) {
+  try {
+    const content = await fs.readFile(file, "utf8");
+    const parsed = JSON.parse(content);
+
+    if (!Array.isArray(parsed)) {
+      throw new Error(`${path.basename(file)} harus berisi array JSON.`);
+    }
+
+    return parsed;
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      await fs.writeFile(file, "[]\n", "utf8");
+      return [];
+    }
+
+    throw error;
+  }
+}
+
+async function writeJSON(file, data) {
+  const temporaryFile = `${file}.tmp`;
 
   await fs.writeFile(
-    temporaryPath,
-    JSON.stringify(data, null, 2) + "\n",
+    temporaryFile,
+    `${JSON.stringify(data, null, 2)}\n`,
     "utf8"
   );
 
-  await fs.rename(temporaryPath, filePath);
+  await fs.rename(temporaryFile, file);
 }
 
 async function readLibrary() {
@@ -105,597 +124,688 @@ async function readLibrary() {
     tracks,
     artists,
     albums,
-  };
-}
-
-// ============================================
-// HELPER FUNCTIONS
-// ============================================
-
-function safeName(value) {
-  return String(value)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || "file";
-}
-
-function uniqueId(base, items) {
-  let id = base;
-  let counter = 2;
-
-  while (items.some((item) => String(item.id) === id)) {
-    id = `${base}-${counter}`;
-    counter++;
-  }
-
-  return id;
-}
-
-function encodeStoragePath(folder, filename) {
-  return `${STORAGE_BASE_URL}/${folder}/${encodeURIComponent(filename)}`;
-}
-
-async function uniqueFileName(directory, originalName) {
-  const extension = path.extname(originalName).toLowerCase();
-
-  const base = safeName(
-    path.basename(originalName, extension)
-  );
-
-  let filename = `${base}${extension}`;
-  let counter = 2;
-
-  while (
-    await fs.access(path.join(directory, filename)).then(
-      () => true,
-      () => false
-    )
-  ) {
-    filename = `${base}-${counter}${extension}`;
-    counter++;
-  }
-
-  return filename;
-}
-
-// ============================================
-// MULTIPART UPLOAD
-// ============================================
-
-function parseMultipart(req) {
-  return new Promise((resolve, reject) => {
-    let parser;
-
-    try {
-      parser = Busboy({
-        headers: req.headers,
-        limits: {
-          fileSize: MAX_FILE_SIZE,
-          files: 3,
-          fields: 20,
-          parts: 25,
-        },
-      });
-    } catch (error) {
-      reject(error);
-      return;
-    }
-
-    const fields = {};
-    const files = {};
-    const pendingFiles = [];
-
-    let failed = false;
-
-    function fail(error) {
-      if (failed) return;
-
-      failed = true;
-      reject(error);
-    }
-
-    parser.on("field", (name, value) => {
-      fields[name] = value;
-    });
-
-    parser.on("file", (name, stream, info) => {
-      const chunks = [];
-      let size = 0;
-
-      const task = new Promise((resolveFile, rejectFile) => {
-        stream.on("data", (chunk) => {
-          size += chunk.length;
-          chunks.push(chunk);
-        });
-
-        stream.on("limit", () => {
-          rejectFile(
-            new Error(`${info.filename} melebihi batas 100 MB.`)
-          );
-        });
-
-        stream.on("end", () => {
-          if (stream.truncated) {
-            rejectFile(new Error("File terlalu besar."));
-            return;
-          }
-
-          if (files[name]) {
-            rejectFile(
-              new Error(`File ${name} dikirim lebih dari sekali.`)
-            );
-            return;
-          }
-
-          files[name] = {
-            name: info.filename,
-            mimeType: info.mimeType,
-            data: Buffer.concat(chunks, size),
-          };
-
-          resolveFile();
-        });
-
-        stream.on("error", rejectFile);
-      });
-
-      pendingFiles.push(task);
-    });
-
-    parser.on("filesLimit", () => {
-      fail(new Error("Maksimal 3 file dalam satu upload."));
-    });
-
-    parser.on("fieldsLimit", () => {
-      fail(new Error("Informasi form terlalu banyak."));
-    });
-
-    parser.on("partsLimit", () => {
-      fail(new Error("Jumlah bagian upload terlalu banyak."));
-    });
-
-    parser.on("error", fail);
-    req.on("error", fail);
-
-    parser.on("finish", async () => {
-      try {
-        await Promise.all(pendingFiles);
-
-        if (failed) return;
-
-        failed = true;
-        resolve({ fields, files });
-      } catch (error) {
-        fail(error);
-      }
-    });
-
-    req.pipe(parser);
-  });
-}
-
-// ============================================
-// FILE MANAGEMENT
-// ============================================
-
-async function saveUploadedFile(file, type) {
-  const config = {
-    music: {
-      directory: PATHS.music,
-      extensions: [".mp3"],
-      folder: "music",
-    },
-
-    artist: {
-      directory: PATHS.artistsFolder,
-      extensions: [".jpg", ".jpeg", ".png", ".webp"],
-      folder: "artists",
-    },
-
-    album: {
-      directory: PATHS.albumsFolder,
-      extensions: [".jpg", ".jpeg", ".png", ".webp"],
-      folder: "albums",
+    totals: {
+      tracks: tracks.length,
+      artists: artists.length,
+      albums: albums.length,
     },
   };
-
-  const selected = config[type];
-
-  if (!selected) {
-    throw new Error("Jenis file tidak dikenali.");
-  }
-
-  const extension = path.extname(file.name).toLowerCase();
-
-  if (!selected.extensions.includes(extension)) {
-    throw new Error(`Format file tidak didukung: ${extension}`);
-  }
-
-  if (!file.data || file.data.length === 0) {
-    throw new Error("File kosong.");
-  }
-
-  await fs.mkdir(selected.directory, { recursive: true });
-
-  const filename = await uniqueFileName(
-    selected.directory,
-    file.name
-  );
-
-  const absolutePath = path.join(
-    selected.directory,
-    filename
-  );
-
-  await fs.writeFile(absolutePath, file.data, {
-    flag: "wx",
-  });
-
-  return {
-    filename,
-    absolutePath,
-    url: encodeStoragePath(selected.folder, filename),
-  };
 }
-
-// ============================================
-// BACKUP MANAGEMENT
-// ============================================
 
 async function backupLibrary() {
-  await fs.mkdir(PATHS.backups, { recursive: true });
+  await ensureDirectories();
 
   const timestamp = new Date()
     .toISOString()
     .replace(/[:.]/g, "-");
 
-  const backup = {};
+  const backupDirectory = path.join(PATHS.backups, timestamp);
 
-  const files = {
-    tracks: PATHS.tracks,
-    artists: PATHS.artists,
-    albums: PATHS.albums,
-  };
+  await fs.mkdir(backupDirectory, { recursive: true });
 
-  for (const [key, filePath] of Object.entries(files)) {
-    const destination = path.join(
-      PATHS.backups,
-      `${timestamp}-${key}.json`
+  for (const key of ["tracks", "artists", "albums"]) {
+    await fs.copyFile(
+      PATHS[key],
+      path.join(backupDirectory, `${key}.json`)
     );
-
-    await fs.copyFile(filePath, destination);
-
-    backup[key] = destination;
   }
 
-  return backup;
+  return backupDirectory;
 }
 
-async function restoreBackup(backup) {
-  const files = {
-    tracks: PATHS.tracks,
-    artists: PATHS.artists,
-    albums: PATHS.albums,
-  };
-
-  for (const [key, filePath] of Object.entries(files)) {
-    await fs.copyFile(backup[key], filePath);
-  }
-}
-
-// ============================================
-// UPLOAD TRACK
-// ============================================
-
-async function handleUpload(req, res) {
-  const uploadedFiles = [];
-
-  let backup = null;
-  let dataChanged = false;
+async function saveLibrary(library) {
+  const previous = await readLibrary();
 
   try {
-    const { fields, files } = await parseMultipart(req);
+    await backupLibrary();
 
-    const title = fields.title?.trim();
-    const albumTitle = fields.album?.trim();
-    const artistId = fields.artistId?.trim();
-    const newArtist = fields.newArtist === "true";
-    const artistName = fields.artistName?.trim();
-    const artistBio =
-      fields.artistBio?.trim() || "Music artist.";
-    const albumId = fields.albumId?.trim();
-
-    if (!title || !albumTitle) {
-      throw new Error("Judul lagu dan album wajib diisi.");
-    }
-
-    if (!files.music) {
-      throw new Error("File MP3 wajib diunggah.");
-    }
-
-    if (newArtist && (!artistName || !files.artistImage)) {
-      throw new Error(
-        "Artis baru membutuhkan nama dan foto."
-      );
-    }
-
-    if (!newArtist && !artistId) {
-      throw new Error("Pilih artis terlebih dahulu.");
-    }
-
-    const library = await readLibrary();
-
-    const { tracks, artists, albums } = library;
-
-    // Pilih atau buat artis.
-    let selectedArtist;
-
-    if (newArtist) {
-      const id = safeName(artistName);
-
-      if (artists.some((artist) => artist.id === id)) {
-        throw new Error(
-          "Artis sudah terdaftar. Pilih artis yang ada."
-        );
-      }
-
-      selectedArtist = {
-        id,
-        name: artistName,
-        bio: artistBio,
-      };
-    } else {
-      selectedArtist = artists.find(
-        (artist) => artist.id === artistId
-      );
-
-      if (!selectedArtist) {
-        throw new Error("Artis tidak ditemukan.");
-      }
-    }
-
-    // Pilih album yang sudah ada.
-    let selectedAlbum = albumId
-      ? albums.find((album) => album.id === albumId)
-      : null;
-
-    if (albumId && !selectedAlbum) {
-      throw new Error("Album yang dipilih tidak ditemukan.");
-    }
-
-    if (
-      selectedAlbum &&
-      selectedAlbum.artist !== selectedArtist.name
-    ) {
-      throw new Error(
-        "Album tersebut bukan milik artis yang dipilih."
-      );
-    }
-
-    // Simpan MP3.
-    const music = await saveUploadedFile(
-      files.music,
-      "music"
-    );
-
-    uploadedFiles.push(music.absolutePath);
-
-    // Simpan cover jika album baru.
-    let coverUrl = selectedAlbum?.cover || "";
-
-    if (!selectedAlbum) {
-      if (!files.cover) {
-        throw new Error(
-          "Cover album wajib diunggah untuk album baru."
-        );
-      }
-
-      const cover = await saveUploadedFile(
-        files.cover,
-        "album"
-      );
-
-      uploadedFiles.push(cover.absolutePath);
-
-      coverUrl = cover.url;
-
-      selectedAlbum = {
-        id: uniqueId(safeName(albumTitle), albums),
-        title: albumTitle,
-        artist: selectedArtist.name,
-        cover: coverUrl,
-      };
-
-      albums.push(selectedAlbum);
-    }
-
-    // Simpan foto artis baru.
-    if (newArtist) {
-      const artistImage = await saveUploadedFile(
-        files.artistImage,
-        "artist"
-      );
-
-      uploadedFiles.push(artistImage.absolutePath);
-
-      artists.push({
-        ...selectedArtist,
-        image: artistImage.url,
-      });
-    }
-
-    // Buat data lagu.
-    const newTrack = {
-      id: uniqueId(
-        `storage-${safeName(selectedArtist.name)}-${safeName(title)}`,
-        tracks
-      ),
-      title,
-      artist: selectedArtist.name,
-      artistIds: [selectedArtist.id],
-      album: selectedAlbum.title,
-      cover: coverUrl,
-      src: music.url,
-    };
-
-    tracks.push(newTrack);
-
-    // Backup sebelum mengubah JSON.
-    backup = await backupLibrary();
-
-    await writeJSON(PATHS.tracks, tracks);
-    dataChanged = true;
-
-    await writeJSON(PATHS.artists, artists);
-    await writeJSON(PATHS.albums, albums);
-
-    return sendJSON(req, res, 200, {
-      success: true,
-      message: "Lagu berhasil ditambahkan.",
-      track: newTrack,
-      artist: selectedArtist,
-      album: selectedAlbum,
-      totals: {
-        tracks: tracks.length,
-        artists: artists.length,
-        albums: albums.length,
-      },
-    });
+    await writeJSON(PATHS.tracks, library.tracks);
+    await writeJSON(PATHS.artists, library.artists);
+    await writeJSON(PATHS.albums, library.albums);
   } catch (error) {
-    console.error("Upload error:", error);
+    await Promise.all([
+      writeJSON(PATHS.tracks, previous.tracks),
+      writeJSON(PATHS.artists, previous.artists),
+      writeJSON(PATHS.albums, previous.albums),
+    ]).catch(() => {});
 
-    if (dataChanged && backup) {
-      await restoreBackup(backup).catch((restoreError) => {
-        console.error("Backup restore error:", restoreError);
-      });
-    }
-
-    await Promise.allSettled(
-      uploadedFiles.map((file) => fs.unlink(file))
-    );
-
-    return sendJSON(req, res, 400, {
-      success: false,
-      error: error.message || "Upload gagal.",
-    });
+    throw error;
   }
 }
 
-// ============================================
-// API ROUTER
-// ============================================
+function getExtension(filename) {
+  return path.extname(filename || "").toLowerCase();
+}
 
-async function handleRequest(req, res) {
-  const origin = req.headers.origin;
+function uniqueFilename(directory, originalName) {
+  const extension = getExtension(originalName);
+  const base = safeName(path.basename(originalName, extension)) || "file";
 
-  if (origin && !ALLOWED_ORIGINS.has(origin)) {
-    return sendJSON(req, res, 403, {
-      success: false,
-      error: "Origin tidak diizinkan.",
-    });
-  }
+  return fs.access(path.join(directory, `${base}${extension}`))
+    .then(async () => {
+      let index = 1;
+      let candidate;
 
-  if (req.method === "OPTIONS") {
-    return sendJSON(req, res, 204, {});
-  }
+      do {
+        candidate = `${base}-${index}${extension}`;
+        index += 1;
 
-  // HEALTH CHECK
-  if (
-    req.method === "GET" &&
-    req.url === "/api/health"
-  ) {
-    return sendJSON(req, res, 200, {
-      success: true,
-      message: "Music Storage Manager is running.",
-    });
-  }
+        try {
+          await fs.access(path.join(directory, candidate));
+        } catch {
+          return candidate;
+        }
+      } while (true);
+    })
+    .catch(() => `${base}${extension}`);
+}
 
-  // READ LIBRARY
-  if (
-    req.method === "GET" &&
-    req.url === "/api/library"
-  ) {
+async function parseMultipart(request) {
+  return new Promise((resolve, reject) => {
+    let busboy;
+
     try {
-      const library = await readLibrary();
-
-      return sendJSON(req, res, 200, {
-        success: true,
-        ...library,
-        totals: {
-          tracks: library.tracks.length,
-          artists: library.artists.length,
-          albums: library.albums.length,
+      busboy = Busboy({
+        headers: request.headers,
+        limits: {
+          fileSize: MAX_FILE_SIZE,
+          files: 3,
+          fields: 30,
+          parts: 35,
         },
       });
-    } catch (error) {
-      return sendJSON(req, res, 500, {
-        success: false,
-        error: error.message || "Gagal membaca library.",
-      });
-    }
-  }
-
-  // UPLOAD TRACK
-  if (
-    req.method === "POST" &&
-    req.url === "/api/upload"
-  ) {
-    if (
-      !req.headers["content-type"]?.includes(
-        "multipart/form-data"
-      )
-    ) {
-      return sendJSON(req, res, 415, {
-        success: false,
-        error: "Request harus menggunakan multipart/form-data.",
-      });
+    } catch {
+      reject(new Error("Format upload tidak valid."));
+      return;
     }
 
-    return handleUpload(req, res);
-  }
+    const fields = {};
+    const files = {};
+    let failed = false;
 
-  // NOT FOUND
-  return sendJSON(req, res, 404, {
-    success: false,
-    error: "Endpoint tidak ditemukan.",
+    busboy.on("field", (name, value) => {
+      fields[name] = value;
+    });
+
+    busboy.on("file", (name, stream, info) => {
+      const chunks = [];
+      let size = 0;
+
+      stream.on("data", (chunk) => {
+        size += chunk.length;
+        chunks.push(chunk);
+      });
+
+      stream.on("limit", () => {
+        failed = true;
+      });
+
+      stream.on("end", () => {
+        if (info.filename && !failed) {
+          files[name] = {
+            filename: path.basename(info.filename),
+            mimeType: info.mimeType,
+            buffer: Buffer.concat(chunks),
+          };
+        }
+      });
+    });
+
+    busboy.on("filesLimit", () => {
+      failed = true;
+    });
+
+    busboy.on("fieldsLimit", () => {
+      failed = true;
+    });
+
+    busboy.on("error", reject);
+
+    busboy.on("finish", () => {
+      if (failed) {
+        reject(new Error("Upload terlalu besar atau melewati batas file."));
+        return;
+      }
+
+      resolve({ fields, files });
+    });
+
+    request.pipe(busboy);
   });
 }
 
-// ============================================
-// SERVER
-// ============================================
+async function saveUploadedFile(file, type) {
+  if (!file?.buffer?.length) return null;
 
-const server = http.createServer((req, res) => {
-  const remoteAddress = req.socket.remoteAddress;
+  const extension = getExtension(file.filename);
 
-  if (
-    remoteAddress !== "127.0.0.1" &&
-    remoteAddress !== "::1" &&
-    remoteAddress !== "::ffff:127.0.0.1"
-  ) {
-    return sendJSON(req, res, 403, {
-      success: false,
-      error: "Localhost only.",
-    });
+  let directory;
+  let folder;
+
+  if (type === "music") {
+    if (extension !== ".mp3") {
+      throw new Error("File musik harus berformat MP3.");
+    }
+
+    directory = PATHS.music;
+    folder = "music";
+  } else {
+    if (!IMAGE_EXTENSIONS.has(extension)) {
+      throw new Error("Gambar harus JPG, JPEG, PNG, atau WEBP.");
+    }
+
+    directory = type === "artist"
+      ? PATHS.artistImages
+      : PATHS.albumImages;
+
+    folder = type === "artist" ? "artists" : "albums";
   }
 
-  handleRequest(req, res).catch((error) => {
-    console.error("Server error:", error);
+  await fs.mkdir(directory, { recursive: true });
 
-    if (!res.headersSent) {
-      sendJSON(req, res, 500, {
-        success: false,
-        error: "Terjadi kesalahan pada server.",
-      });
+  const filename = await uniqueFilename(directory, file.filename);
+  const absolutePath = path.join(directory, filename);
+
+  await fs.writeFile(absolutePath, file.buffer, { flag: "wx" });
+
+  return {
+    filename,
+    absolutePath,
+    url: storageURL(folder, filename),
+  };
+}
+
+function findArtist(library, id) {
+  return library.artists.find((artist) => artist.id === id);
+}
+
+function findAlbum(library, id) {
+  return library.albums.find((album) => album.id === id);
+}
+
+function findTrack(library, id) {
+  return library.tracks.find((track) => track.id === id);
+}
+
+function validateText(value, label) {
+  const text = String(value || "").trim();
+
+  if (!text) {
+    throw new Error(`${label} wajib diisi.`);
+  }
+
+  if (text.length > 200) {
+    throw new Error(`${label} terlalu panjang.`);
+  }
+
+  return text;
+}
+
+function getTrackArtistIds(track, artists) {
+  if (Array.isArray(track.artistIds) && track.artistIds.length) {
+    return track.artistIds;
+  }
+
+  const artist = artists.find((item) => item.name === track.artist);
+
+  return artist ? [artist.id] : [];
+}
+
+async function handleUpload(request, response, origin) {
+  const { fields, files } = await parseMultipart(request);
+  const library = await readLibrary();
+
+  const title = validateText(fields.title, "Judul lagu");
+
+  let artist;
+  let album;
+
+  if (fields.newArtist === "true") {
+    const artistName = validateText(fields.artistName, "Nama artis");
+
+    if (library.artists.some((item) =>
+      item.name.toLowerCase() === artistName.toLowerCase()
+    )) {
+      throw new Error("Artis tersebut sudah terdaftar.");
     }
-  });
-});
+
+    artist = {
+      id: createId(artistName),
+      name: artistName,
+      bio: String(fields.artistBio || "").trim(),
+      image: "",
+    };
+
+    if (library.artists.some((item) => item.id === artist.id)) {
+      artist.id = `${artist.id}-${Date.now()}`;
+    }
+
+    const savedImage = await saveUploadedFile(files.artistImage, "artist");
+
+    if (savedImage) artist.image = savedImage.url;
+
+    library.artists.push(artist);
+  } else {
+    artist = findArtist(library, fields.artistId);
+
+    if (!artist) {
+      throw new Error("Pilih artis yang valid.");
+    }
+  }
+
+  if (fields.newAlbum === "true") {
+    const albumTitle = validateText(fields.albumTitle, "Nama album");
+
+    if (library.albums.some((item) =>
+      item.title.toLowerCase() === albumTitle.toLowerCase() &&
+      item.artist === artist.name
+    )) {
+      throw new Error("Album tersebut sudah terdaftar untuk artis ini.");
+    }
+
+    album = {
+      id: createId(`${artist.id}-${albumTitle}`),
+      title: albumTitle,
+      artist: artist.name,
+      bio: "",
+      cover: "",
+    };
+
+    if (library.albums.some((item) => item.id === album.id)) {
+      album.id = `${album.id}-${Date.now()}`;
+    }
+
+    const savedCover = await saveUploadedFile(files.albumCover, "album");
+
+    if (savedCover) album.cover = savedCover.url;
+
+    library.albums.push(album);
+  } else if (fields.albumId) {
+    album = findAlbum(library, fields.albumId);
+
+    if (!album) {
+      throw new Error("Album yang dipilih tidak ditemukan.");
+    }
+  }
+
+  const savedMusic = await saveUploadedFile(files.music, "music");
+
+  if (!savedMusic) {
+    throw new Error("File MP3 wajib dipilih.");
+  }
+
+  const track = {
+    id: `storage-${createId(`${artist.id}-${title}`)}`,
+    title,
+    artist: artist.name,
+    artistIds: [artist.id],
+    album: album?.title || "",
+    cover: album?.cover || "",
+    src: savedMusic.url,
+  };
+
+  if (library.tracks.some((item) => item.id === track.id)) {
+    track.id = `${track.id}-${Date.now()}`;
+  }
+
+  library.tracks.push(track);
+
+  await saveLibrary(library);
+
+  sendJSON(response, 201, {
+    success: true,
+    message: "Track berhasil ditambahkan.",
+    track,
+  }, origin);
+}
+
+async function handleUpdateTrack(id, request, response, origin) {
+  const { fields, files } = await parseMultipart(request);
+  const library = await readLibrary();
+
+  const track = findTrack(library, id);
+
+  if (!track) throw new Error("Track tidak ditemukan.");
+
+  const title = validateText(fields.title, "Judul lagu");
+  const artist = findArtist(library, fields.artistId);
+
+  if (!artist) throw new Error("Pilih artis yang valid.");
+
+  let album = null;
+
+  if (fields.albumId) {
+    album = findAlbum(library, fields.albumId);
+
+    if (!album) throw new Error("Album tidak ditemukan.");
+  }
+
+  track.title = title;
+  track.artist = artist.name;
+  track.artistIds = [artist.id];
+  track.album = album?.title || "";
+
+  if (files.music?.buffer?.length) {
+    const savedMusic = await saveUploadedFile(files.music, "music");
+    track.src = savedMusic.url;
+  }
+
+  if (album?.cover) {
+    track.cover = album.cover;
+  }
+
+  await saveLibrary(library);
+
+  sendJSON(response, 200, {
+    success: true,
+    message: "Track berhasil diperbarui.",
+  }, origin);
+}
+
+async function handleUpdateArtist(id, request, response, origin) {
+  const { fields, files } = await parseMultipart(request);
+  const library = await readLibrary();
+
+  const artist = findArtist(library, id);
+
+  if (!artist) throw new Error("Artis tidak ditemukan.");
+
+  const oldName = artist.name;
+  const newName = validateText(fields.name, "Nama artis");
+
+  const duplicate = library.artists.find((item) =>
+    item.id !== id &&
+    item.name.toLowerCase() === newName.toLowerCase()
+  );
+
+  if (duplicate) throw new Error("Nama artis sudah digunakan.");
+
+  artist.name = newName;
+  artist.bio = String(fields.bio || "").trim();
+
+  if (files.image?.buffer?.length) {
+    const savedImage = await saveUploadedFile(files.image, "artist");
+    artist.image = savedImage.url;
+  }
+
+  for (const track of library.tracks) {
+    if (
+      (track.artistIds || []).includes(id) ||
+      track.artist === oldName
+    ) {
+      track.artist = newName;
+      track.artistIds = getTrackArtistIds(track, library.artists);
+    }
+  }
+
+  for (const album of library.albums) {
+    if (album.artist === oldName) {
+      album.artist = newName;
+    }
+  }
+
+  await saveLibrary(library);
+
+  sendJSON(response, 200, {
+    success: true,
+    message: "Artis berhasil diperbarui.",
+  }, origin);
+}
+
+async function handleUpdateAlbum(id, request, response, origin) {
+  const { fields, files } = await parseMultipart(request);
+  const library = await readLibrary();
+
+  const album = findAlbum(library, id);
+
+  if (!album) throw new Error("Album tidak ditemukan.");
+
+  const oldTitle = album.title;
+  const oldArtist = album.artist;
+
+  const newTitle = validateText(fields.title, "Nama album");
+  const artist = findArtist(library, fields.artistId);
+
+  if (!artist) throw new Error("Pilih artis yang valid.");
+
+  const duplicate = library.albums.find((item) =>
+    item.id !== id &&
+    item.title.toLowerCase() === newTitle.toLowerCase() &&
+    item.artist === artist.name
+  );
+
+  if (duplicate) throw new Error("Album dengan nama tersebut sudah ada.");
+
+  album.title = newTitle;
+  album.artist = artist.name;
+  album.bio = String(fields.bio || "").trim();
+
+  if (files.cover?.buffer?.length) {
+    const savedCover = await saveUploadedFile(files.cover, "album");
+    album.cover = savedCover.url;
+  }
+
+  for (const track of library.tracks) {
+    if (track.album === oldTitle && track.artist === oldArtist) {
+      track.album = newTitle;
+      track.artist = artist.name;
+      track.artistIds = [artist.id];
+
+      if (album.cover) track.cover = album.cover;
+    }
+  }
+
+  await saveLibrary(library);
+
+  sendJSON(response, 200, {
+    success: true,
+    message: "Album berhasil diperbarui.",
+  }, origin);
+}
+
+async function handleDeleteTrack(id, response, origin) {
+  const library = await readLibrary();
+  const index = library.tracks.findIndex((track) => track.id === id);
+
+  if (index === -1) throw new Error("Track tidak ditemukan.");
+
+  library.tracks.splice(index, 1);
+
+  await saveLibrary(library);
+
+  sendJSON(response, 200, {
+    success: true,
+    message: "Track berhasil dihapus.",
+  }, origin);
+}
+
+async function handleDeleteArtist(id, response, origin) {
+  const library = await readLibrary();
+  const artist = findArtist(library, id);
+
+  if (!artist) throw new Error("Artis tidak ditemukan.");
+
+  const usedByTrack = library.tracks.some((track) =>
+    (track.artistIds || []).includes(id) ||
+    track.artist === artist.name
+  );
+
+  const usedByAlbum = library.albums.some((album) =>
+    album.artist === artist.name
+  );
+
+  if (usedByTrack || usedByAlbum) {
+    throw new Error(
+      "Artis masih digunakan oleh lagu atau album. Hapus atau ubah relasinya terlebih dahulu."
+    );
+  }
+
+  library.artists = library.artists.filter((item) => item.id !== id);
+
+  await saveLibrary(library);
+
+  sendJSON(response, 200, {
+    success: true,
+    message: "Artis berhasil dihapus.",
+  }, origin);
+}
+
+async function handleDeleteAlbum(id, response, origin) {
+  const library = await readLibrary();
+  const album = findAlbum(library, id);
+
+  if (!album) throw new Error("Album tidak ditemukan.");
+
+  const usedByTrack = library.tracks.some((track) =>
+    track.album === album.title &&
+    (!album.artist || track.artist === album.artist)
+  );
+
+  if (usedByTrack) {
+    throw new Error(
+      "Album masih digunakan oleh lagu. Ubah album lagu terlebih dahulu."
+    );
+  }
+
+  library.albums = library.albums.filter((item) => item.id !== id);
+
+  await saveLibrary(library);
+
+  sendJSON(response, 200, {
+    success: true,
+    message: "Album berhasil dihapus.",
+  }, origin);
+}
+
+function getRoute(pathname) {
+  const match = pathname.match(
+    /^\/api\/(tracks|artists|albums)\/([^/]+)$/
+  );
+
+  if (!match) return null;
+
+  return {
+    type: match[1],
+    id: decodeURIComponent(match[2]),
+  };
+}
+
+async function handleRequest(request, response) {
+  const origin = request.headers.origin || "";
+
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    sendJSON(response, 403, {
+      success: false,
+      error: "Origin tidak diizinkan.",
+    }, origin);
+    return;
+  }
+
+  if (request.method === "OPTIONS") {
+    response.writeHead(204, {
+      "Access-Control-Allow-Origin": origin || "http://127.0.0.1:5173",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    });
+    response.end();
+    return;
+  }
+
+  const remoteAddress = request.socket.remoteAddress || "";
+  const isLocal = [
+    "127.0.0.1",
+    "::1",
+    "::ffff:127.0.0.1",
+  ].includes(remoteAddress);
+
+  if (!isLocal) {
+    sendJSON(response, 403, {
+      success: false,
+      error: "API hanya bisa diakses dari komputer lokal.",
+    }, origin);
+    return;
+  }
+
+  const url = new URL(request.url, `http://${HOST}:${PORT}`);
+  const pathname = url.pathname;
+
+  try {
+    if (request.method === "GET" && pathname === "/api/health") {
+      sendJSON(response, 200, {
+        success: true,
+        message: "Music Storage API is running.",
+      }, origin);
+      return;
+    }
+
+    if (request.method === "GET" && pathname === "/api/library") {
+      const library = await readLibrary();
+
+      sendJSON(response, 200, {
+        success: true,
+        ...library,
+      }, origin);
+      return;
+    }
+
+    if (request.method === "POST" && pathname === "/api/upload") {
+      await handleUpload(request, response, origin);
+      return;
+    }
+
+    const route = getRoute(pathname);
+
+    if (route) {
+      const { type, id } = route;
+
+      if (request.method === "PUT") {
+        if (type === "tracks") {
+          await handleUpdateTrack(id, request, response, origin);
+        } else if (type === "artists") {
+          await handleUpdateArtist(id, request, response, origin);
+        } else {
+          await handleUpdateAlbum(id, request, response, origin);
+        }
+
+        return;
+      }
+
+      if (request.method === "DELETE") {
+        if (type === "tracks") {
+          await handleDeleteTrack(id, response, origin);
+        } else if (type === "artists") {
+          await handleDeleteArtist(id, response, origin);
+        } else {
+          await handleDeleteAlbum(id, response, origin);
+        }
+
+        return;
+      }
+    }
+
+    sendJSON(response, 404, {
+      success: false,
+      error: "Endpoint tidak ditemukan.",
+    }, origin);
+  } catch (error) {
+    console.error("[API ERROR]", error);
+
+    if (!response.headersSent) {
+      sendJSON(response, 400, {
+        success: false,
+        error: error.message || "Terjadi kesalahan pada server.",
+      }, origin);
+    }
+  }
+}
+
+await ensureDirectories();
+
+const server = http.createServer(handleRequest);
 
 server.listen(PORT, HOST, () => {
-  console.log("-----------------------------------");
-  console.log("Music Storage Manager");
-  console.log(`Server: http://${HOST}:${PORT}`);
-  console.log("-----------------------------------");
+  console.log("--------------------------------------");
+  console.log(" Music Storage API");
+  console.log(` http://${HOST}:${PORT}`);
+  console.log("--------------------------------------");
 });

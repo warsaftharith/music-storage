@@ -10,5 +10,11 @@
     "name": "Virgoun",
     "bio": "Virgoun - Surat Cinta Untuk Starla",
     "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/profil-dan-album-virgoun.jpg"
+  },
+  {
+    "id": "ravyn-lenae",
+    "name": "Ravyn Lenae",
+    "bio": "Sekumpulan lagu Ravyn Lenae",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/lovmenot.jpg"
   }
 ]

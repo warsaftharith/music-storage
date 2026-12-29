@@ -10,5 +10,12 @@
     "title": "Virgoun",
     "artist": "Virgoun",
     "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/virgourn-album.jpeg"
+  },
+  {
+    "id": "ravyn-lenae-ravyn-lenae",
+    "title": "Ravyn Lenae",
+    "artist": "Ravyn Lenae",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/albumlove.jpeg"
   }
 ]

@@ -12,7 +12,7 @@
   },
   {
     "id": "storage-virgoun-surat-cinta-untuk-starla",
-    "title": "Surat Cinta Untuk Starla",
+    "title": "Surat Cinta Untuk Starlaa",
     "artist": "Virgoun",
     "artistIds": [
       "virgoun"
@@ -20,5 +20,16 @@
     "album": "Virgoun",
     "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/virgourn-album.jpeg",
     "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/virgoun-surat-cinta-untuk-starla-a-love-letter-to-starla-official-lyric-video-focfked1tbq.mp3"
+  },
+  {
+    "id": "storage-ravyn-lenae-love-me-not",
+    "title": "Love Me Not",
+    "artist": "Ravyn Lenae",
+    "artistIds": [
+      "ravyn-lenae"
+    ],
+    "album": "Ravyn Lenae",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/albumlove.jpeg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/ravyn-lenae-love-me-not-official-music-video.mp3"
   }
 ]
