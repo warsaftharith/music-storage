@@ -1,9 +1,11 @@
 [
   {
-    "id": "sombr-back-to-friends",
-    "title": "back to friends",
+    "id": "storage-sombr-back-to-friends",
+    "title": "Back to Friends",
     "artist": "sombr",
-    "album": "back to friends",
-    "audio": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/sombr%20-%20back%20to%20friends%20(official%20video).mp3"
+    "artistIds": [],
+    "album": "Back to Friends",
+    "cover": "",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/sombr%20-%20back%20to%20friends%20(official%20video).mp3"
   }
 ]
