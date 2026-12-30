@@ -17,5 +17,33 @@
     "artist": "Ravyn Lenae",
     "bio": "",
     "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/albumlove.jpeg"
+  },
+  {
+    "id": "iwan-fals-ibu-iwan-fals",
+    "title": "Ibu - Iwan Fals",
+    "artist": "Iwan Fals",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/ibu.jpg"
+  },
+  {
+    "id": "iwan-fals-jendela-kelas-1-iwan-fals",
+    "title": "Jendela Kelas 1 - Iwan fals",
+    "artist": "Iwan Fals",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/jendela.jpg"
+  },
+  {
+    "id": "iwan-fals-pondok-gede-iwan-fals",
+    "title": "Pondok Gede - Iwan fals",
+    "artist": "Iwan Fals",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/pondok-gede.jpg"
+  },
+  {
+    "id": "iwan-fals-tikus-tikus-kantor-iwan-fals",
+    "title": "Tikus-Tikus Kantor - Iwan Fals",
+    "artist": "Iwan Fals",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/tikus.jpg"
   }
 ]

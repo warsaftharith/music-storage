@@ -31,5 +31,49 @@
     "album": "Ravyn Lenae",
     "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/albumlove.jpeg",
     "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/ravyn-lenae-love-me-not-official-music-video.mp3"
+  },
+  {
+    "id": "storage-iwan-fals-ibu",
+    "title": "Ibu",
+    "artist": "Iwan Fals",
+    "artistIds": [
+      "iwan-fals"
+    ],
+    "album": "Ibu - Iwan Fals",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/ibu.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/iwan-fals-ibu-lirik.mp3"
+  },
+  {
+    "id": "storage-iwan-fals-jendela-kelas-1",
+    "title": "Jendela Kelas 1",
+    "artist": "Iwan Fals",
+    "artistIds": [
+      "iwan-fals"
+    ],
+    "album": "Jendela Kelas 1 - Iwan fals",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/jendela.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/iwan-fals-jendela-kelas-1-lirik-lagu.mp3"
+  },
+  {
+    "id": "storage-iwan-fals-pondok-gede",
+    "title": "Pondok Gede",
+    "artist": "Iwan Fals",
+    "artistIds": [
+      "iwan-fals"
+    ],
+    "album": "Pondok Gede - Iwan fals",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/pondok-gede.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/iwan-fals-ujung-aspal-pondok-gede-official-audio.mp3"
+  },
+  {
+    "id": "storage-iwan-fals-tikus-tikus-kantor",
+    "title": "Tikus-Tikus Kantor",
+    "artist": "Iwan Fals",
+    "artistIds": [
+      "iwan-fals"
+    ],
+    "album": "Tikus-Tikus Kantor - Iwan Fals",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/tikus.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/iwan-fals-tikus-tikus-kantor-official-lyric-video.mp3"
   }
 ]

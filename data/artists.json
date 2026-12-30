@@ -16,5 +16,11 @@
     "name": "Ravyn Lenae",
     "bio": "Sekumpulan lagu Ravyn Lenae",
     "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/lovmenot.jpg"
+  },
+  {
+    "id": "iwan-fals",
+    "name": "Iwan Fals",
+    "bio": "sekumpulan iwan fals music",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/iwan-fals.jpg"
   }
 ]
