@@ -45,5 +45,54 @@
     "artist": "Iwan Fals",
     "bio": "",
     "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/tikus.jpg"
+  },
+  {
+    "id": "lukas-graham-lukas-graham",
+    "title": "Lukas graham",
+    "artist": "Lukas graham",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/ab67616d0000b27323395cde34ecfecd7aad2029-2.jpeg"
+  },
+  {
+    "id": "skinny-fabs-skinny-fabsc",
+    "title": "Skinny fabsc",
+    "artist": "Skinny fabs",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/images.jpg"
+  },
+  {
+    "id": "clairo-clairo",
+    "title": "Clairo",
+    "artist": "Clairo",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/images-1.jpg"
+  },
+  {
+    "id": "dewa-19-dewa-19",
+    "title": "Dewa 19",
+    "artist": "Dewa 19",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0.jpg"
+  },
+  {
+    "id": "dewa-19-dewa-19-aku-milikmu",
+    "title": "Dewa 19 - Aku Milikmu",
+    "artist": "Dewa 19",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-1.jpg"
+  },
+  {
+    "id": "ari-lesmana-ari-lesmana-sesi-potret",
+    "title": "Ari Lesmana - Sesi potret",
+    "artist": "Ari Lesmana",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-2.jpg"
+  },
+  {
+    "id": "raim-laode-raim-laode-iqro",
+    "title": "Raim Laode - IQRO'",
+    "artist": "Raim Laode",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-3.jpg"
   }
 ]

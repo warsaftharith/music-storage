@@ -75,5 +75,93 @@
     "album": "Tikus-Tikus Kantor - Iwan Fals",
     "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/tikus.jpg",
     "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/iwan-fals-tikus-tikus-kantor-official-lyric-video.mp3"
+  },
+  {
+    "id": "storage-lukas-graham-7-years",
+    "title": "7 Years",
+    "artist": "Lukas graham",
+    "artistIds": [
+      "lukas-graham"
+    ],
+    "album": "Lukas graham",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/ab67616d0000b27323395cde34ecfecd7aad2029-2.jpeg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/lukas-graham-7-years-lyrics-d-iv45bjelk.mp3"
+  },
+  {
+    "id": "storage-skinny-fabs-happy",
+    "title": "Happy",
+    "artist": "Skinny fabs",
+    "artistIds": [
+      "skinny-fabs"
+    ],
+    "album": "Skinny fabsc",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/images.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/skinnyfabs-happy-audio-qiqn5tyxdga.mp3"
+  },
+  {
+    "id": "storage-clairo-sofia",
+    "title": "Sofia",
+    "artist": "Clairo",
+    "artistIds": [
+      "clairo"
+    ],
+    "album": "Clairo",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/images-1.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/clairo-sofia-lyrics-q-l4svksj9s.mp3"
+  },
+  {
+    "id": "storage-dewa-19-separuh-nafas",
+    "title": "Separuh Nafas",
+    "artist": "Dewa 19",
+    "artistIds": [
+      "dewa-19"
+    ],
+    "album": "Dewa 19",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/dewa-19-separuh-nafas.mp3"
+  },
+  {
+    "id": "storage-dewa-19-aku-milikmu",
+    "title": "Aku Milikmu",
+    "artist": "Dewa 19",
+    "artistIds": [
+      "dewa-19"
+    ],
+    "album": "Dewa 19 - Aku Milikmu",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-1.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/aku-milikmu-dewa-19-lyrics-video.mp3"
+  },
+  {
+    "id": "storage-ari-lesmana-sesi-potret",
+    "title": "Sesi potret",
+    "artist": "Ari Lesmana",
+    "artistIds": [
+      "ari-lesmana"
+    ],
+    "album": "Ari Lesmana - Sesi potret",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-2.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/eaau-feat.-ari-lesmana-sesi-potret-official-lyric-video.mp3"
+  },
+  {
+    "id": "storage-raim-laode-iqro",
+    "title": "IQRO'",
+    "artist": "Raim Laode",
+    "artistIds": [
+      "raim-laode"
+    ],
+    "album": "Raim Laode - IQRO'",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-3.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/raim-laode-iqro-official-lyric-video.mp3"
+  },
+  {
+    "id": "storage-virgoun-bukti",
+    "title": "Bukti",
+    "artist": "Virgoun",
+    "artistIds": [
+      "virgoun"
+    ],
+    "album": "Virgoun",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-4.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/bukti-virgoun-_-lirik-lagu.mp3"
   }
 ]

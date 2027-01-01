@@ -1022,3 +1022,87 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* DRAG & DROP UPLOAD */
+
+.drop-zone {
+  min-height: 145px;
+  padding: 22px;
+  border: 1px dashed #484848;
+  border-radius: 9px;
+  background: #111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: #fff;
+  background: #202020;
+}
+
+.drop-zone strong {
+  font-size: 12px;
+  color: #eee;
+}
+
+.drop-zone small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.drop-icon {
+  font-size: 27px;
+  color: #aaa;
+}
+
+.drop-file-name {
+  color: #777;
+  font-size: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.drop-zone.has-file .drop-file-name {
+  color: var(--green);
+}
+
+
+/* FILE PREVIEW */
+.file-preview {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.file-preview img {
+  width: 100%;
+  max-width: 180px;
+  height: 120px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #181818;
+}
+
+.file-preview audio {
+  width: 100%;
+  max-width: 320px;
+  height: 40px;
+}
+
+.drop-zone.has-file {
+  border-color: var(--green);
+}
+
+.drop-zone.drag-over {
+  border-color: var(--green);
+  background: #202820;
+}

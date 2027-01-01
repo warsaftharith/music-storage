@@ -22,5 +22,41 @@
     "name": "Iwan Fals",
     "bio": "sekumpulan iwan fals music",
     "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/iwan-fals.jpg"
+  },
+  {
+    "id": "lukas-graham",
+    "name": "Lukas graham",
+    "bio": "LUKAS GRAHAM",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/images-3.jpeg"
+  },
+  {
+    "id": "skinny-fabs",
+    "name": "Skinny fabs",
+    "bio": "Skinny fabs",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/149115_skinnyfabs.jpg.jpg"
+  },
+  {
+    "id": "clairo",
+    "name": "Clairo",
+    "bio": "Clairo",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/images.jpg"
+  },
+  {
+    "id": "dewa-19",
+    "name": "Dewa 19",
+    "bio": "",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/images-1.jpg"
+  },
+  {
+    "id": "ari-lesmana",
+    "name": "Ari Lesmana",
+    "bio": "Ari Lesmana",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/images-2.jpg"
+  },
+  {
+    "id": "raim-laode",
+    "name": "Raim Laode",
+    "bio": "Raim Laode",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/images-3.jpg"
   }
 ]

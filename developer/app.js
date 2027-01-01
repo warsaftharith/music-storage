@@ -1,4 +1,9 @@
+
 const API_URL = "http://127.0.0.1:3030/api";
+
+// ==========================================
+// LIBRARY DATA
+// ==========================================
 
 let library = {
   tracks: [],
@@ -32,6 +37,10 @@ const elements = {
 
 let toastTimer;
 
+// ==========================================
+// UTILITIES
+// ==========================================
+
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, (character) => ({
     "&": "&amp;",
@@ -47,6 +56,7 @@ function showToast(message, type = "success") {
   elements.toast.className = `toast show ${type}`;
 
   clearTimeout(toastTimer);
+
   toastTimer = setTimeout(() => {
     elements.toast.className = "toast";
   }, 3000);
@@ -80,7 +90,9 @@ async function apiRequest(path, options = {}) {
 }
 
 function getArtistName(artistId) {
-  return library.artists.find((artist) => artist.id === artistId)?.name || "";
+  return (
+    library.artists.find((artist) => artist.id === artistId)?.name || ""
+  );
 }
 
 function getAlbumCover(albumName, artistName = "") {
@@ -105,11 +117,19 @@ function getArtistImage(artist) {
   return artist.image || "";
 }
 
+// ==========================================
+// RENDER STATISTICS
+// ==========================================
+
 function renderStats() {
   elements.totalTracks.textContent = library.tracks.length;
   elements.totalArtists.textContent = library.artists.length;
   elements.totalAlbums.textContent = library.albums.length;
 }
+
+// ==========================================
+// TRACKS
+// ==========================================
 
 function trackMarkup(track) {
   const cover = getTrackCover(track);
@@ -126,6 +146,7 @@ function trackMarkup(track) {
 
       <div class="track-info">
         <strong>${escapeHTML(track.title)}</strong>
+
         <small>
           ${escapeHTML(track.artist || "Unknown artist")}
           ${track.album ? ` · ${escapeHTML(track.album)}` : ""}
@@ -171,6 +192,10 @@ function renderTracks() {
     : `<div class="empty-state">Belum ada lagu.</div>`;
 }
 
+// ==========================================
+// ARTISTS
+// ==========================================
+
 function renderArtists() {
   elements.artistGrid.innerHTML = library.artists.length
     ? library.artists.map((artist) => {
@@ -198,14 +223,27 @@ function renderArtists() {
             </div>
 
             <div class="item-actions">
-              <button class="action-button" data-action="edit-artist" data-id="${escapeHTML(artist.id)}">Edit</button>
-              <button class="action-button danger" data-action="delete-artist" data-id="${escapeHTML(artist.id)}">Hapus</button>
+              <button
+                class="action-button"
+                data-action="edit-artist"
+                data-id="${escapeHTML(artist.id)}"
+              >Edit</button>
+
+              <button
+                class="action-button danger"
+                data-action="delete-artist"
+                data-id="${escapeHTML(artist.id)}"
+              >Hapus</button>
             </div>
           </article>
         `;
       }).join("")
     : `<div class="empty-state">Belum ada artis.</div>`;
 }
+
+// ==========================================
+// ALBUMS
+// ==========================================
 
 function renderAlbums() {
   elements.albumGrid.innerHTML = library.albums.length
@@ -233,8 +271,17 @@ function renderAlbums() {
             </div>
 
             <div class="item-actions">
-              <button class="action-button" data-action="edit-album" data-id="${escapeHTML(album.id)}">Edit</button>
-              <button class="action-button danger" data-action="delete-album" data-id="${escapeHTML(album.id)}">Hapus</button>
+              <button
+                class="action-button"
+                data-action="edit-album"
+                data-id="${escapeHTML(album.id)}"
+              >Edit</button>
+
+              <button
+                class="action-button danger"
+                data-action="delete-album"
+                data-id="${escapeHTML(album.id)}"
+              >Hapus</button>
             </div>
           </article>
         `;
@@ -242,31 +289,63 @@ function renderAlbums() {
     : `<div class="empty-state">Belum ada album.</div>`;
 }
 
+// ==========================================
+// ARTIST OPTIONS
+// ==========================================
+
 function renderArtistOptions(selectedId = "") {
   const select = $("#artist-select");
 
   select.innerHTML = `
     <option value="">Pilih artis</option>
+
     ${library.artists.map((artist) => `
-      <option value="${escapeHTML(artist.id)}" ${artist.id === selectedId ? "selected" : ""}>
+      <option
+        value="${escapeHTML(artist.id)}"
+        ${String(artist.id) === String(selectedId) ? "selected" : ""}
+      >
         ${escapeHTML(artist.name)}
       </option>
     `).join("")}
   `;
 }
 
-function renderAlbumOptions(selectedId = "") {
-  const select = $("#album-select");
+// ==========================================
+// AUTOMATIC ALBUM
+// ==========================================
 
-  select.innerHTML = `
-    <option value="">Pilih album</option>
-    ${library.albums.map((album) => `
-      <option value="${escapeHTML(album.id)}" ${album.id === selectedId ? "selected" : ""}>
-        ${escapeHTML(album.title)} — ${escapeHTML(album.artist || "Unknown artist")}
-      </option>
-    `).join("")}
-  `;
+function updateAutomaticAlbum() {
+  const artistSelect = $("#artist-select");
+  const newArtistCheckbox = $("#new-artist");
+  const newArtistName = $("#artist-name");
+  const albumValue = $("#album-value");
+  const albumDisplay = $("#automatic-album-name");
+
+  if (!artistSelect || !newArtistCheckbox || !albumValue) return;
+
+  let albumName = "";
+
+  if (newArtistCheckbox.checked) {
+    albumName = newArtistName.value.trim();
+  } else {
+    const selectedArtist = library.artists.find(
+      (artist) => String(artist.id) === String(artistSelect.value)
+    );
+
+    albumName = selectedArtist?.name || "";
+  }
+
+  albumValue.value = albumName;
+
+  if (albumDisplay) {
+    albumDisplay.textContent = albumName ||
+      "Album akan mengikuti nama artis";
+  }
 }
+
+// ==========================================
+// LOAD LIBRARY
+// ==========================================
 
 async function loadLibrary() {
   try {
@@ -284,7 +363,8 @@ async function loadLibrary() {
     renderArtists();
     renderAlbums();
     renderArtistOptions();
-    renderAlbumOptions();
+
+    updateAutomaticAlbum();
 
     setServerStatus(true);
   } catch (error) {
@@ -293,15 +373,23 @@ async function loadLibrary() {
   }
 }
 
+// ==========================================
+// UPLOAD MODAL
+// ==========================================
+
 function openUploadModal() {
   elements.uploadForm.reset();
+
+  resetAllDropZones();
+
   elements.formError.classList.add("hidden");
 
   $("#new-artist-fields").classList.add("hidden");
-  $("#new-album-fields").classList.add("hidden");
 
   renderArtistOptions();
-  renderAlbumOptions();
+
+  updateConditionalFields();
+  updateAutomaticAlbum();
 
   elements.uploadModal.classList.add("active");
 }
@@ -310,51 +398,114 @@ function closeUploadModal() {
   elements.uploadModal.classList.remove("active");
 }
 
+// ==========================================
+// CONDITIONAL FIELDS
+// ==========================================
+
 function updateConditionalFields() {
+  const newArtist = $("#new-artist").checked;
+
   $("#new-artist-fields").classList.toggle(
     "hidden",
-    !$("#new-artist").checked
+    !newArtist
   );
 
-  $("#new-album-fields").classList.toggle(
-    "hidden",
-    !$("#new-album").checked
-  );
+  $("#artist-select").disabled = newArtist;
+  $("#artist-select").required = !newArtist;
 
-  $("#artist-select").disabled = $("#new-artist").checked;
-  $("#album-select").disabled = $("#new-album").checked;
+  $("#artist-name").required = newArtist;
+  $("#artist-image").required = newArtist;
+
+  updateAutomaticAlbum();
 }
+
+// ==========================================
+// UPLOAD TRACK
+// ==========================================
 
 async function uploadTrack(event) {
   event.preventDefault();
 
   elements.formError.classList.add("hidden");
 
-  const formData = new FormData();
+  updateAutomaticAlbum();
 
-  formData.append("title", $("#track-title").value.trim());
-  formData.append("artistId", $("#artist-select").value);
-  formData.append("albumId", $("#album-select").value);
-  formData.append("newArtist", $("#new-artist").checked ? "true" : "false");
-  formData.append("artistName", $("#artist-name").value.trim());
-  formData.append("artistBio", $("#artist-bio").value.trim());
-  formData.append("newAlbum", $("#new-album").checked ? "true" : "false");
-  formData.append("albumTitle", $("#album-title").value.trim());
+  const title = $("#track-title").value.trim();
+  const newArtist = $("#new-artist").checked;
+  const artistId = $("#artist-select").value;
+  const artistName = $("#artist-name").value.trim();
+  const album = $("#album-value").value.trim();
 
   const music = $("#music-file").files[0];
   const artistImage = $("#artist-image").files[0];
   const albumCover = $("#album-cover").files[0];
 
-  if (!music) {
-    elements.formError.textContent = "Pilih file MP3 terlebih dahulu.";
+  function showFormError(message) {
+    elements.formError.textContent = message;
     elements.formError.classList.remove("hidden");
+  }
+
+  if (!title) {
+    showFormError("Masukkan judul lagu terlebih dahulu.");
     return;
   }
 
-  formData.append("music", music);
+  if (newArtist && !artistName) {
+    showFormError("Masukkan nama artis baru.");
+    return;
+  }
 
-  if (artistImage) formData.append("artistImage", artistImage);
-  if (albumCover) formData.append("albumCover", albumCover);
+  if (!newArtist && !artistId) {
+    showFormError("Pilih artis terlebih dahulu.");
+    return;
+  }
+
+  if (!album) {
+    showFormError("Nama album otomatis belum tersedia.");
+    return;
+  }
+
+  if (newArtist && !artistImage) {
+    showFormError("Pilih foto artis terlebih dahulu.");
+    return;
+  }
+
+  if (!albumCover) {
+    showFormError("Pilih cover album terlebih dahulu.");
+    return;
+  }
+
+  if (!music) {
+    showFormError("Pilih file MP3 terlebih dahulu.");
+    return;
+  }
+
+  if (!validateDropFile($("#music-file"), music)) return;
+  if (!validateDropFile($("#album-cover"), albumCover)) return;
+
+  if (artistImage && !validateDropFile($("#artist-image"), artistImage)) {
+    return;
+  }
+
+  const formData = new FormData();
+
+  // Informasi lagu
+  formData.append("title", title);
+  formData.append("album", album);
+
+  // Informasi artis
+  formData.append("newArtist", newArtist ? "true" : "false");
+  formData.append("artistId", newArtist ? "" : artistId);
+  formData.append("artistName", artistName);
+  formData.append("artistBio", $("#artist-bio").value.trim());
+
+  // File upload
+  formData.append("music", music);
+  formData.append("albumCover", albumCover);
+
+  if (artistImage) {
+    formData.append("artistImage", artistImage);
+  }
 
   setSubmitLoading(true, "Mengupload...");
 
@@ -365,11 +516,12 @@ async function uploadTrack(event) {
     });
 
     closeUploadModal();
+
     await loadLibrary();
+
     showToast("Lagu berhasil ditambahkan.");
   } catch (error) {
-    elements.formError.textContent = error.message;
-    elements.formError.classList.remove("hidden");
+    showFormError(error.message);
   } finally {
     setSubmitLoading(false, "Upload track");
   }
@@ -380,6 +532,10 @@ function setSubmitLoading(loading, label) {
   elements.submitUpload.textContent = label;
 }
 
+// ==========================================
+// MANAGEMENT MODAL
+// ==========================================
+
 function openEditModal(title, description, body) {
   let modal = $("#management-modal");
 
@@ -387,6 +543,7 @@ function openEditModal(title, description, body) {
     modal = document.createElement("div");
     modal.id = "management-modal";
     modal.className = "modal-backdrop";
+
     document.body.appendChild(modal);
   }
 
@@ -398,13 +555,24 @@ function openEditModal(title, description, body) {
           <h2>${escapeHTML(title)}</h2>
           <p>${escapeHTML(description)}</p>
         </div>
-        <button class="close-button" type="button" data-close-modal>×</button>
+
+        <button
+          class="close-button"
+          type="button"
+          data-close-modal
+        >×</button>
       </div>
 
       <form id="management-form">
         ${body}
+
         <div class="form-error hidden" id="management-error"></div>
-        <button class="primary-button submit-button" type="submit" id="management-submit">
+
+        <button
+          class="primary-button submit-button"
+          type="submit"
+          id="management-submit"
+        >
           Simpan perubahan
         </button>
       </form>
@@ -413,10 +581,16 @@ function openEditModal(title, description, body) {
 
   modal.classList.add("active");
 
-  modal.querySelector("[data-close-modal]").addEventListener("click", closeEditModal);
+  modal.querySelector("[data-close-modal]").addEventListener(
+    "click",
+    closeEditModal
+  );
+
   modal.addEventListener("click", (event) => {
-    if (event.target === modal) closeEditModal();
-  }, { once: true });
+    if (event.target === modal) {
+      closeEditModal();
+    }
+  });
 
   return modal;
 }
@@ -434,11 +608,18 @@ function formGroup(label, input) {
   `;
 }
 
+// ==========================================
+// EDIT FORM HELPERS
+// ==========================================
+
 function artistSelectMarkup(selectedId) {
   return `
     <select name="artistId" required>
       ${library.artists.map((artist) => `
-        <option value="${escapeHTML(artist.id)}" ${artist.id === selectedId ? "selected" : ""}>
+        <option
+          value="${escapeHTML(artist.id)}"
+          ${String(artist.id) === String(selectedId) ? "selected" : ""}
+        >
           ${escapeHTML(artist.name)}
         </option>
       `).join("")}
@@ -447,15 +628,19 @@ function artistSelectMarkup(selectedId) {
 }
 
 function albumSelectMarkup(selectedAlbum) {
-  const selected = library.albums.find((album) =>
-    album.title === selectedAlbum
+  const selected = library.albums.find(
+    (album) => album.title === selectedAlbum
   );
 
   return `
     <select name="albumId">
       <option value="">Tanpa album</option>
+
       ${library.albums.map((album) => `
-        <option value="${escapeHTML(album.id)}" ${album.id === selected?.id ? "selected" : ""}>
+        <option
+          value="${escapeHTML(album.id)}"
+          ${String(album.id) === String(selected?.id) ? "selected" : ""}
+        >
           ${escapeHTML(album.title)} — ${escapeHTML(album.artist || "")}
         </option>
       `).join("")}
@@ -463,7 +648,11 @@ function albumSelectMarkup(selectedAlbum) {
   `;
 }
 
-async function submitManagementForm(modal, path, method = "PUT") {
+// ==========================================
+// SUBMIT MANAGEMENT FORM
+// ==========================================
+
+function submitManagementForm(modal, path, method = "PUT") {
   const form = modal.querySelector("#management-form");
   const button = modal.querySelector("#management-submit");
   const errorBox = modal.querySelector("#management-error");
@@ -475,6 +664,7 @@ async function submitManagementForm(modal, path, method = "PUT") {
 
     button.disabled = true;
     button.textContent = "Menyimpan...";
+
     errorBox.classList.add("hidden");
 
     try {
@@ -484,7 +674,9 @@ async function submitManagementForm(modal, path, method = "PUT") {
       });
 
       closeEditModal();
+
       await loadLibrary();
+
       showToast("Perubahan berhasil disimpan.");
     } catch (error) {
       errorBox.textContent = error.message;
@@ -493,68 +685,157 @@ async function submitManagementForm(modal, path, method = "PUT") {
       button.disabled = false;
       button.textContent = "Simpan perubahan";
     }
-  }, { once: true });
+  });
 }
 
+// ==========================================
+// EDIT TRACK
+// ==========================================
+
 function editTrack(id) {
-  const track = library.tracks.find((item) => item.id === id);
+  const track = library.tracks.find(
+    (item) => String(item.id) === String(id)
+  );
+
   if (!track) return;
+
+  const artistId =
+    track.artistIds?.[0] ||
+    library.artists.find((artist) => artist.name === track.artist)?.id ||
+    "";
 
   const modal = openEditModal(
     "Edit track",
     "Ubah informasi lagu atau ganti file MP3.",
     `
-      ${formGroup("Judul lagu", `<input name="title" value="${escapeHTML(track.title)}" required>`)}
-      ${formGroup("Artis", artistSelectMarkup(track.artistIds?.[0] || library.artists.find((a) => a.name === track.artist)?.id || ""))}
-      ${formGroup("Album", albumSelectMarkup(track.album || ""))}
-      ${formGroup("Ganti file MP3 (opsional)", `<input name="music" type="file" accept=".mp3,audio/mpeg">`)}
-      <small class="field-hint">Kosongkan file MP3 jika tidak ingin menggantinya.</small>
+      ${formGroup(
+        "Judul lagu",
+        `<input name="title" value="${escapeHTML(track.title)}" required>`
+      )}
+
+      ${formGroup(
+        "Artis",
+        artistSelectMarkup(artistId)
+      )}
+
+      ${formGroup(
+        "Album",
+        albumSelectMarkup(track.album || "")
+      )}
+
+      ${formGroup(
+        "Ganti file MP3 (opsional)",
+        `<input name="music" type="file" accept=".mp3,audio/mpeg">`
+      )}
+
+      <small class="field-hint">
+        Kosongkan file MP3 jika tidak ingin menggantinya.
+      </small>
     `
   );
 
-  submitManagementForm(modal, `/tracks/${encodeURIComponent(id)}`);
+  submitManagementForm(
+    modal,
+    `/tracks/${encodeURIComponent(id)}`
+  );
 }
 
+// ==========================================
+// EDIT ARTIST
+// ==========================================
+
 function editArtist(id) {
-  const artist = library.artists.find((item) => item.id === id);
+  const artist = library.artists.find(
+    (item) => String(item.id) === String(id)
+  );
+
   if (!artist) return;
 
   const modal = openEditModal(
     "Edit artist",
     "Perbarui nama, bio, atau foto artis.",
     `
-      ${formGroup("Nama artis", `<input name="name" value="${escapeHTML(artist.name)}" required>`)}
-      ${formGroup("Bio artis", `<textarea name="bio" rows="4">${escapeHTML(artist.bio || "")}</textarea>`)}
-      ${formGroup("Ganti foto artis (opsional)", `<input name="image" type="file" accept="image/jpeg,image/png,image/webp">`)}
-      <small class="field-hint">ID artis tidak akan berubah.</small>
+      ${formGroup(
+        "Nama artis",
+        `<input name="name" value="${escapeHTML(artist.name)}" required>`
+      )}
+
+      ${formGroup(
+        "Bio artis",
+        `<textarea name="bio" rows="4">${escapeHTML(artist.bio || "")}</textarea>`
+      )}
+
+      ${formGroup(
+        "Ganti foto artis (opsional)",
+        `<input name="image" type="file" accept="image/jpeg,image/png,image/webp">`
+      )}
+
+      <small class="field-hint">
+        ID artis tidak akan berubah.
+      </small>
     `
   );
 
-  submitManagementForm(modal, `/artists/${encodeURIComponent(id)}`);
+  submitManagementForm(
+    modal,
+    `/artists/${encodeURIComponent(id)}`
+  );
 }
 
+// ==========================================
+// EDIT ALBUM
+// ==========================================
+
 function editAlbum(id) {
-  const album = library.albums.find((item) => item.id === id);
+  const album = library.albums.find(
+    (item) => String(item.id) === String(id)
+  );
+
   if (!album) return;
 
-  const artistId = library.artists.find((artist) =>
-    artist.name === album.artist
+  const artistId = library.artists.find(
+    (artist) => artist.name === album.artist
   )?.id || "";
 
   const modal = openEditModal(
     "Edit album",
     "Perbarui judul, artis, deskripsi, atau cover album.",
     `
-      ${formGroup("Nama album", `<input name="title" value="${escapeHTML(album.title)}" required>`)}
-      ${formGroup("Artis", artistSelectMarkup(artistId))}
-      ${formGroup("Bio / deskripsi album", `<textarea name="bio" rows="4">${escapeHTML(album.bio || "")}</textarea>`)}
-      ${formGroup("Ganti cover album (opsional)", `<input name="cover" type="file" accept="image/jpeg,image/png,image/webp">`)}
-      <small class="field-hint">ID album tidak akan berubah.</small>
+      ${formGroup(
+        "Nama album",
+        `<input name="title" value="${escapeHTML(album.title)}" required>`
+      )}
+
+      ${formGroup(
+        "Artis",
+        artistSelectMarkup(artistId)
+      )}
+
+      ${formGroup(
+        "Bio / deskripsi album",
+        `<textarea name="bio" rows="4">${escapeHTML(album.bio || "")}</textarea>`
+      )}
+
+      ${formGroup(
+        "Ganti cover album (opsional)",
+        `<input name="cover" type="file" accept="image/jpeg,image/png,image/webp">`
+      )}
+
+      <small class="field-hint">
+        ID album tidak akan berubah.
+      </small>
     `
   );
 
-  submitManagementForm(modal, `/albums/${encodeURIComponent(id)}`);
+  submitManagementForm(
+    modal,
+    `/albums/${encodeURIComponent(id)}`
+  );
 }
+
+// ==========================================
+// DELETE DATA
+// ==========================================
 
 async function deleteItem(type, id, name) {
   const confirmed = window.confirm(
@@ -569,19 +850,30 @@ async function deleteItem(type, id, name) {
     });
 
     await loadLibrary();
+
     showToast(`${name} berhasil dihapus.`);
   } catch (error) {
     showToast(error.message, "error");
   }
 }
 
+// ==========================================
+// NAVIGATION
+// ==========================================
+
 function switchView(view) {
   document.querySelectorAll(".view").forEach((section) => {
-    section.classList.toggle("active", section.id === `view-${view}`);
+    section.classList.toggle(
+      "active",
+      section.id === `view-${view}`
+    );
   });
 
   document.querySelectorAll(".nav-item").forEach((button) => {
-    button.classList.toggle("active", button.dataset.view === view);
+    button.classList.toggle(
+      "active",
+      button.dataset.view === view
+    );
   });
 
   const title = view.charAt(0).toUpperCase() + view.slice(1);
@@ -590,14 +882,25 @@ function switchView(view) {
   $("#breadcrumb-current").textContent = title;
 }
 
+// ==========================================
+// GLOBAL CLICK EVENTS
+// ==========================================
+
 document.addEventListener("click", (event) => {
   const nav = event.target.closest("[data-view]");
-  if (nav) switchView(nav.dataset.view);
+
+  if (nav) {
+    switchView(nav.dataset.view);
+  }
 
   const go = event.target.closest("[data-go]");
-  if (go) switchView(go.dataset.go);
+
+  if (go) {
+    switchView(go.dataset.go);
+  }
 
   const action = event.target.closest("[data-action]");
+
   if (!action) return;
 
   const { action: type, id } = action.dataset;
@@ -607,32 +910,67 @@ document.addEventListener("click", (event) => {
   if (type === "edit-album") editAlbum(id);
 
   if (type === "delete-track") {
-    const track = library.tracks.find((item) => item.id === id);
-    if (track) deleteItem("tracks", id, `lagu "${track.title}"`);
+    const track = library.tracks.find(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (track) {
+      deleteItem("tracks", id, `lagu "${track.title}"`);
+    }
   }
 
   if (type === "delete-artist") {
-    const artist = library.artists.find((item) => item.id === id);
-    if (artist) deleteItem("artists", id, `artis "${artist.name}"`);
+    const artist = library.artists.find(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (artist) {
+      deleteItem("artists", id, `artis "${artist.name}"`);
+    }
   }
 
   if (type === "delete-album") {
-    const album = library.albums.find((item) => item.id === id);
-    if (album) deleteItem("albums", id, `album "${album.title}"`);
+    const album = library.albums.find(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (album) {
+      deleteItem("albums", id, `album "${album.title}"`);
+    }
   }
 });
 
+// ==========================================
+// MAIN EVENT LISTENERS
+// ==========================================
+
 elements.openUpload.addEventListener("click", openUploadModal);
 elements.closeUpload.addEventListener("click", closeUploadModal);
+
 elements.uploadForm.addEventListener("submit", uploadTrack);
+
 elements.trackSearch.addEventListener("input", renderTracks);
 elements.refreshButton.addEventListener("click", loadLibrary);
 
-$("#new-artist").addEventListener("change", updateConditionalFields);
-$("#new-album").addEventListener("change", updateConditionalFields);
+$("#new-artist").addEventListener(
+  "change",
+  updateConditionalFields
+);
+
+$("#artist-select").addEventListener(
+  "change",
+  updateAutomaticAlbum
+);
+
+$("#artist-name").addEventListener(
+  "input",
+  updateAutomaticAlbum
+);
 
 elements.uploadModal.addEventListener("click", (event) => {
-  if (event.target === elements.uploadModal) closeUploadModal();
+  if (event.target === elements.uploadModal) {
+    closeUploadModal();
+  }
 });
 
 document.addEventListener("keydown", (event) => {
@@ -641,5 +979,259 @@ document.addEventListener("keydown", (event) => {
     closeEditModal();
   }
 });
+
+// ==========================================
+// DRAG & DROP UPLOAD
+// ==========================================
+
+function formatFileSize(bytes) {
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function getDropZoneName(input) {
+  const name = input.closest(".drop-zone")?.querySelector(".drop-file-name");
+
+  return name || null;
+}
+
+function resetDropZone(input) {
+  const zone = input.closest(".drop-zone");
+
+  if (!zone) return;
+
+  const name = getDropZoneName(input);
+
+  if (input.dataset.previewUrl) {
+    URL.revokeObjectURL(input.dataset.previewUrl);
+    delete input.dataset.previewUrl;
+  }
+
+  zone.querySelector(".drop-preview")?.remove();
+
+  zone.classList.remove("has-file", "drag-over");
+
+  if (name) {
+    if (input.id === "music-file") {
+      name.textContent = "MP3 · Maksimal 100 MB";
+    } else {
+      name.textContent = "JPG, PNG, WEBP";
+    }
+  }
+}
+
+function validateDropFile(input, file) {
+  if (!file) return false;
+
+  if (input.id === "music-file") {
+    const isMP3 =
+      file.type === "audio/mpeg" ||
+      file.type === "audio/mp3" ||
+      /\.mp3$/i.test(file.name);
+
+    if (!isMP3) {
+      showToast("File harus berupa audio MP3.", "error");
+      return false;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+      showToast("Ukuran file maksimal 100 MB.", "error");
+      return false;
+    }
+  }
+
+  if (
+    input.id === "artist-image" ||
+    input.id === "album-cover"
+  ) {
+    const isImage =
+      file.type.startsWith("image/") ||
+      /\.(png|jpe?g|webp)$/i.test(file.name);
+
+    if (!isImage) {
+      showToast("File harus berupa gambar JPG, PNG, atau WEBP.", "error");
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function updateDropZone(input) {
+  const zone = input.closest(".drop-zone");
+
+  if (!zone) return;
+
+  const file = input.files?.[0];
+  const name = getDropZoneName(input);
+
+  if (!file) {
+    resetDropZone(input);
+    return;
+  }
+
+  zone.classList.add("has-file");
+
+  if (name) {
+    name.textContent = `${file.name} · ${formatFileSize(file.size)}`;
+  }
+
+  if (input.dataset.previewUrl) {
+    URL.revokeObjectURL(input.dataset.previewUrl);
+    delete input.dataset.previewUrl;
+  }
+
+  zone.querySelector(".drop-preview")?.remove();
+
+  const previewUrl = URL.createObjectURL(file);
+
+  input.dataset.previewUrl = previewUrl;
+
+  if (
+    input.id === "artist-image" ||
+    input.id === "album-cover"
+  ) {
+    const preview = document.createElement("img");
+
+    preview.className = "drop-preview";
+    preview.src = previewUrl;
+    preview.alt = "Preview gambar";
+
+    zone.insertBefore(preview, name || null);
+  }
+
+  if (input.id === "music-file") {
+    const preview = document.createElement("div");
+
+    preview.className = "drop-preview";
+
+    const audio = document.createElement("audio");
+
+    audio.src = previewUrl;
+    audio.controls = true;
+    audio.preload = "metadata";
+
+    preview.appendChild(audio);
+
+    zone.appendChild(preview);
+  }
+}
+
+function setupDropZone(inputId) {
+  const input = document.getElementById(inputId);
+
+  if (!input) return;
+
+  const zone = input.closest(".drop-zone");
+
+  if (!zone) return;
+
+  // Pemilihan file manual
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+
+    if (!file) {
+      resetDropZone(input);
+      return;
+    }
+
+    if (!validateDropFile(input, file)) {
+      input.value = "";
+      resetDropZone(input);
+      return;
+    }
+
+    updateDropZone(input);
+  });
+
+  // Drag enter
+  zone.addEventListener("dragenter", (event) => {
+    event.preventDefault();
+    zone.classList.add("drag-over");
+  });
+
+  // Drag over
+  zone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = "copy";
+    }
+
+    zone.classList.add("drag-over");
+  });
+
+  // Drag leave
+  zone.addEventListener("dragleave", (event) => {
+    if (!zone.contains(event.relatedTarget)) {
+      zone.classList.remove("drag-over");
+    }
+  });
+
+  // Drop file
+  zone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    zone.classList.remove("drag-over");
+
+    const file = event.dataTransfer?.files?.[0];
+
+    if (!file) return;
+
+    if (!validateDropFile(input, file)) return;
+
+    try {
+      const transfer = new DataTransfer();
+
+      transfer.items.add(file);
+      input.files = transfer.files;
+
+      input.dispatchEvent(
+        new Event("change", { bubbles: true })
+      );
+
+      showToast(`${file.name} berhasil dipilih.`);
+    } catch (error) {
+      console.error("Gagal memasukkan file:", error);
+      showToast("Browser gagal membaca file yang diseret.", "error");
+    }
+  });
+}
+
+// ==========================================
+// INITIALIZE DROP ZONES
+// ==========================================
+
+function initializeDropZones() {
+  [
+    "music-file",
+    "artist-image",
+    "album-cover",
+  ].forEach(setupDropZone);
+}
+
+function resetAllDropZones() {
+  [
+    "music-file",
+    "artist-image",
+    "album-cover",
+  ].forEach((id) => {
+    const input = document.getElementById(id);
+
+    if (!input) return;
+
+    resetDropZone(input);
+  });
+}
+
+// ==========================================
+// INITIALIZE APPLICATION
+// ==========================================
+
+initializeDropZones();
 
 loadLibrary();
