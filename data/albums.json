@@ -94,5 +94,12 @@
     "artist": "Raim Laode",
     "bio": "",
     "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-3.jpg"
+  },
+  {
+    "id": "phil-collins-phil-collins",
+    "title": "Phil Collins",
+    "artist": "Phil Collins",
+    "bio": "",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/niki__wiltern_10_22_2022_52525436017.jpg"
   }
 ]

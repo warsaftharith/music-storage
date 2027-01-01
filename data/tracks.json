@@ -163,5 +163,16 @@
     "album": "Virgoun",
     "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/0-4.jpg",
     "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/bukti-virgoun-_-lirik-lagu.mp3"
+  },
+  {
+    "id": "storage-phil-collins-youll-be-in-my-heart-niki-cover",
+    "title": "You'll Be in My Heart - NIKI (Cover)",
+    "artist": "Phil Collins",
+    "artistIds": [
+      "phil-collins"
+    ],
+    "album": "Phil Collins",
+    "cover": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/albums/niki__wiltern_10_22_2022_52525436017.jpg",
+    "src": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/music/youll-be-in-my-heart.mp3"
   }
 ]

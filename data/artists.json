@@ -58,5 +58,11 @@
     "name": "Raim Laode",
     "bio": "Raim Laode",
     "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/images-3.jpg"
+  },
+  {
+    "id": "phil-collins",
+    "name": "Phil Collins",
+    "bio": "",
+    "image": "https://raw.githubusercontent.com/warsaftharith/music-storage/main/artists/images-4.jpg"
   }
 ]
